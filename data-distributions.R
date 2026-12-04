@@ -193,20 +193,22 @@ lead_asthma %>%
     tbl_summary(include = c(
         child_age_years_exam, 
         income_FPL_100,
+        income_tert,
         distance_majorroad_m,
-        pre_1980_prop,
+        issued_experienced_last_12___6,
         avg_value_ugdL,
         above_3.5,
         curr_asthma),
         # add labels to table
         label = list(child_age_years_exam = 'Child age',
                      income_FPL_100 = 'Household income below poverty threshold',
+                     income_tert = 'Household income (tertiles)',
                      distance_majorroad_m = 'Distance to closest major road',
-                     pre_1980_prop = 'Proportion of houses built before 1980 (Block group)',
+                     issued_experienced_last_12___6 = 'Mold, insects, rats or mice, or excess trash in living environment',
                      avg_value_ugdL = 'Blood lead concentration (ug/dL)',
                      above_3.5 = 'Blood lead above 3.5 ug/dL threshold',
                      curr_asthma = 'Current asthma'
-                     ),
+        ),
         statistic = list(
             all_continuous() ~ '{mean} ({min}, {max})'
             ), 
@@ -216,21 +218,22 @@ lead_asthma %>%
 # table 1 only among those with BLL data
 lead_asthma %>%
     filter(!is.na(above_3.5)) %>%
-    tbl_summary(include = c(
+    tbl_summary(by = above_3.5, 
+                include = c(
         child_age_years_exam, 
         income_FPL_100,
+        income_tert,
         distance_majorroad_m,
-        pre_1980_prop,
+        issued_experienced_last_12___6,
         avg_value_ugdL,
-        above_3.5,
         curr_asthma),
         # add labels to table
         label = list(child_age_years_exam = 'Child age',
                      income_FPL_100 = 'Household income below poverty threshold',
+                     income_tert = 'Household income (tertiles)',
                      distance_majorroad_m = 'Distance to closest major road',
-                     pre_1980_prop = 'Proportion of houses built before 1980 (Block group)',
+                     issued_experienced_last_12___6 = 'Mold, insects, rats or mice, or excess trash in living environment',
                      avg_value_ugdL = 'Blood lead concentration (ug/dL)',
-                     above_3.5 = 'Blood lead above 3.5 ug/dL threshold',
                      curr_asthma = 'Current asthma'
         ),
         statistic = list(

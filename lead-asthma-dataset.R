@@ -79,9 +79,9 @@ asthma <- select(survey, pearls_id, specimen, visitnum, asthma_vars$vars) %>%
                                    asthma_ever == 0 ~ 0, 
                                    is.na(asthma_ever) ~ NA)) %>%
     # keep only baseline current asthma indicator
-    filter(visitnum == 1)
-    # # keep only current asthma variable for downstream merging
-    # select(pearls_id, curr_asthma)
+    filter(visitnum == 1) %>%
+    # keep only current asthma variable for downstream merging
+    select(pearls_id, curr_asthma_sym, curr_asthma_med, curr_asthma)
 
 
 # clean covariate data ---------------------------------------------------------
@@ -96,22 +96,35 @@ age <- survey %>%
 # household income data collected at visit 2
 income <- survey %>%
     filter(visitnum == 2) %>%
-    select(pearls_id, income_FPL_100)
+    select(pearls_id, income_FPL_100, income_tert)
 
-# exposure to mold, rodents, cockroach, etc...
-# issued_experienced_last_12___6
+# unhealthy living environment (exposure to mold, rodents, cockroach, etc...)s
+unhealthy_env <- survey %>%
+    # collected at visits 1, 3, 4
+    filter(visitnum == 1) %>%
+    select(pearls_id, issued_experienced_last_12___6)
 
-# also double check variables: dustmite, cockroach, rodent, cat, dog, mold
-
-
+# also double check allergies to dustmite, cockroach, rodent, cat, dog, mold
+allergies <- survey %>%
+    select(pearls_id, 
+           visitnum, 
+           allergy_testing_results,
+           dustmite,
+           cockroach,
+           rodent,
+           cat,
+           dog,
+           mold) %>%
+    filter(allergy_testing_results == 1)
+# only 12 people have allergy test results, don't use
 
 # merge all data ---------------------------------------------------------------
 final_data <- full_join(structures, road, by = 'pearls_id') %>%
     full_join(., asthma, by = 'pearls_id') %>%
     full_join(., age, by = 'pearls_id') %>%
     full_join(., income, by = 'pearls_id') %>%
+    full_join(., unhealthy_env, by = 'pearls_id') %>%
     full_join(., lead, by = 'pearls_id')
-    
 
 # output -----------------------------------------------------------------------
 write.csv(final_data,
